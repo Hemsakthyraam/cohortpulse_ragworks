@@ -1,0 +1,33 @@
+{
+    "default_user": [
+        {
+            "score": 50,
+            "feedback": "Too short, needs more explanation",
+            "suggestion": "Focus on fundamentals and expand your explanation."
+        }
+    ],
+    "s1": [
+        {
+            "score": 88,
+            "feedback": "Good detailed submission with strong coverage.",
+            "suggestion": "You are doing great. Try adding advanced concepts."
+        },
+        {
+            "score": 88,
+            "feedback": "Good detailed submission with strong coverage.",
+            "suggestion": "You are doing great. Try adding advanced concepts."
+        }
+    ],
+    "s2": [
+        {
+            "score": 88,
+            "feedback": "Good detailed submission with strong coverage.",
+            "suggestion": "You are doing great. Try adding advanced concepts."
+        },
+        {
+            "score": 88,
+            "feedback": "Good detailed submission with strong coverage.",
+            "suggestion": "You are doing great. Try adding advanced concepts."
+        }
+    ]
+}
