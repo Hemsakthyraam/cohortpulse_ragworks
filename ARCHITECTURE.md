@@ -73,13 +73,13 @@ CohortPulse AI is a fully agentic educational system with three layers of intell
 ┌─────────────────────────────────────────────────────────────────┐
 │              Tool Implementations (7 LLM-Powered)                │
 │                                                                  │
-│  ✅ submission_reviewer_tool    ← Gemini 2.5 Flash              │
-│  ✅ feedback_generator_tool     ← Gemini 2.5 Flash              │
-│  ✅ learning_planner_tool       ← Gemini 2.5 Flash              │
-│  ✅ communication_tool          ← Gemini 2.5 Flash              │
-│  ✅ analytics_tool              ← Gemini 2.5 Flash              │
-│  ✅ engagement_monitor_tool     ← Gemini 2.5 Flash              │
-│  ✅ rag_retrieval_tool          ← Gemini 2.5 Flash              │
+│  ✅ submission_reviewer_tool    ← NVIDIA NIM (Llama 3.1 70B)    │
+│  ✅ feedback_generator_tool     ← NVIDIA NIM (Llama 3.1 70B)    │
+│  ✅ learning_planner_tool       ← NVIDIA NIM (Llama 3.1 70B)    │
+│  ✅ communication_tool          ← NVIDIA NIM (Llama 3.1 70B)    │
+│  ✅ analytics_tool              ← NVIDIA NIM (Llama 3.1 70B)    │
+│  ✅ engagement_monitor_tool     ← NVIDIA NIM (Llama 3.1 70B)    │
+│  ✅ rag_retrieval_tool          ← NVIDIA NIM (Llama 3.1 70B)    │
 │  ⚙️  memory_manager_tool        (storage, no LLM needed)        │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -158,7 +158,7 @@ CohortPulse AI is a fully agentic educational system with three layers of intell
 
 **Configuration**:
 - `max_steps = 10` - Prevents infinite loops
-- `model_name = "gemini-2.5-flash"` - LLM model
+- `model_name = "meta/llama-3.1-70b-instruct"` - NVIDIA NIM LLM model
 
 ### 2. MCP Server
 **File**: `app/mcp_server.py`
@@ -299,22 +299,30 @@ CohortPulse AI is a fully agentic educational system with three layers of intell
 
 ### Model Configuration
 
-**Model**: Gemini 2.5 Flash  
-**Provider**: Google Gemini API  
-**Configuration**: `GEMINI_API_KEY` in `.env`
+**Model**: meta/llama-3.1-70b-instruct  
+**Provider**: NVIDIA NIM (NVIDIA Inference Microservices)  
+**Configuration**: `NVIDIA_API_KEY_1` and `NVIDIA_API_KEY_2` in `.env`
 
 ### Initialization Pattern
 
 ```python
 import os
-import google.generativeai as genai
+from openai import OpenAI
 
-api_key = os.getenv("GEMINI_API_KEY")
-if api_key:
-    genai.configure(api_key=api_key)
-    self._model = genai.GenerativeModel("gemini-2.5-flash")
-else:
-    self._model = None  # Will use fallback
+class LLMProvider:
+    def __init__(self):
+        self.api_keys = [
+            os.getenv("NVIDIA_API_KEY_1"),
+            os.getenv("NVIDIA_API_KEY_2")
+        ]
+        self.current_key_index = 0
+        self.client = self._create_client()
+    
+    def _create_client(self):
+        return OpenAI(
+            base_url="https://integrate.api.nvidia.com/v1",
+            api_key=self.api_keys[self.current_key_index]
+        )
 ```
 
 ### LLM Call Pattern
@@ -400,8 +408,8 @@ Agent considers:
 - Agent can adapt
 
 ### Rate Limits
-- Gemini free tier: 5-20 req/min
-- Add delays between requests
+- NVIDIA NIM free tier: Multiple API keys for rotation
+- Automatic key rotation on rate limit
 - Consider paid tier for production
 
 ### Max Steps Protection
@@ -454,13 +462,15 @@ Agent considers:
 
 ### Requirements
 - Python 3.8+
-- Gemini API key
+- NVIDIA API key (free tier available at build.nvidia.com)
 - 512MB RAM minimum
 - 1GB disk space
 
 ### Environment Variables
 ```bash
-GEMINI_API_KEY=your_key_here
+LLM_PROVIDER=nvidia
+NVIDIA_API_KEY_1=nvapi-your_key_here
+NVIDIA_API_KEY_2=nvapi-your_fallback_key_here
 ```
 
 ### Production Considerations
